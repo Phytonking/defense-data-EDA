@@ -15,24 +15,28 @@ def test_to_sector() -> None:
     })
     result = data.to_sector(naics).set_index("sector")["amount"].to_dict()
     assert 150.0 == result["Manufacturing"]
-    # TODO: assert the 54 row, the "Other" row, and the total sector count
     assert 30.0 == result["Prof., Scientific & Technical"]
     assert 20.0 == result["Other"]
+    assert 3 == len(result)
 
 
 def test_top5_share() -> None:
     """Tests the function top5_share."""
-    # TODO: 6 states with amounts you can add by hand,
-    # e.g. [10, 10, 10, 10, 10, 50] -> top 5 = 90 of 100
     df = pd.DataFrame({"amount": [10, 10, 10, 10, 10, 50]})
-    assert reports.top5_share(df) == 0.9
+    assert reports.top5_share(df) == 9/10
+    df1 = pd.DataFrame({"amount": [1, 2, 3, 4, 5, 6]})
+    assert reports.top5_share(df1) == 20/21
+    df2 = pd.DataFrame({"amount": [43, 74, 194, 384, 474, 34]})
+    assert reports.top5_share(df2) == 1169/1203
 
 
 def test_table_missingness():
     test_frame = pd.DataFrame({"a": [1, None, 3], "b": [4, 5, 6]})
     result = reports.table_missingness(test_frame)
-    assert result.loc["a", "missing_rows"] == 1, round(100/3, 2)
-    assert result.loc["b", "missing_rows"] == 0, round(0, 2)
+    assert result.loc["a", "missing_rows"] == 1
+    assert result.loc["b", "missing_rows"] == 0
+    assert result.loc["a", "missing_pct"] == round(100/3, 2)
+    assert result.loc["b", "missing_pct"] == round(0, 2)
 
 
 def main():
