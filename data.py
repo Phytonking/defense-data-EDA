@@ -3,10 +3,11 @@ SKELETON ONLY: you write every function body.
 Module 1: pull, clean, and join the raw data into three tables (A, B, C).
 """
 from __future__ import annotations
-
 import pandas as pd
 import requests
+import os
 
+os.makedirs("data", exist_ok=True)
 
 # Spending uses postal abbreviations; Census and LAUS use state FIPS.
 CENSUS_KEY = "7b489b2910a654f1675da93e6cad7484b74951d2"

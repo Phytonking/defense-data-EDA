@@ -1,12 +1,16 @@
 """
-SKELETON ONLY: you write every function body.
-Module 2: EDA summaries, plots, and assumption checks. Run with: python eda.py
+Module 2: Report summaries, plots, and assumption checks.
+Run with: python reports.py
 """
 from __future__ import annotations
 import matplotlib.pyplot as plt
 import pandas as pd
 import statsmodels.formula.api as smf
 import data as load_data
+import os
+
+os.makedirs("figures", exist_ok=True)
+os.makedirs("data", exist_ok=True)
 
 
 def describe_table(df: pd.DataFrame, name: str, cols: list[str]) -> None:
