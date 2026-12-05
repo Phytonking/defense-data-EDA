@@ -1,5 +1,7 @@
-"""Pull, clean, and join the source data used to build tables A, B, and C."""
-
+"""
+SKELETON ONLY: you write every function body.
+Module 1: pull, clean, and join the raw data into three tables (A, B, C).
+"""
 from __future__ import annotations
 
 import pandas as pd
@@ -21,10 +23,19 @@ STATE_FIPS = {
     "VA": "51", "WA": "53", "WV": "54", "WI": "55", "WY": "56",
 }
 
+sector_codes = {
+    "31": "Manufacturing",
+    "32": "Manufacturing",
+    "33": "Manufacturing",
+    "54": "Prof., Scientific & Technical",
+    "23": "Construction",
+    "56": "Admin & Support",
+    "51": "Information",
+}
+
 USA_SPENDING = "https://api.usaspending.gov/api/v2/"
 CENSUS = "https://api.census.gov"
-BLS_STATE_LAUS = (
-    "https://api.bls.gov/publicAPI/v2/timeseries/data/")
+BLS_STATE_LAUS = ("https://api.bls.gov/publicAPI/v2/timeseries/data/")
 
 
 def _numeric(series: pd.Series) -> pd.Series:
@@ -121,8 +132,8 @@ def to_sector(naics_df: pd.DataFrame) -> pd.DataFrame:
     df = naics_df.copy()
     df["code"] = df["code"].astype(str).str.replace(
         r"\.0$", "", regex=True).str.zfill(6)
-    df["amount"] = _numeric(df["amount"])
-    df["sector"] = df["code"].str[:2]
+    df["amount"] = _numeric(df["amount"]) 
+    df["sector"] = df["code"].str[:2].map(sector_codes).fillna("Other")
     return df.groupby("sector", as_index=False)["amount"].sum()
 
 
