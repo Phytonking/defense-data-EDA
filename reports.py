@@ -9,9 +9,6 @@ import statsmodels.formula.api as smf
 import data as load_data
 import os
 
-os.makedirs("figures", exist_ok=True)
-os.makedirs("data", exist_ok=True)
-
 
 def describe_table(df: pd.DataFrame, name: str, cols: list[str]) -> None:
     """Print dimensions, missingness, numeric summaries, and minima."""
@@ -95,7 +92,7 @@ def analyze_q2(table_b: pd.DataFrame) -> None:
           data[["dod_per_capita", "bachelors_or_higher_pct"]].corr())
     model = smf.ols(
         f"median_household_income ~ {spend} + bachelors_or_higher_pct",
-        data=data).fit()
+        data=data).fit(cov_type="HC3")
     print("Q2 model:\n", model.summary())
     print(f"Q2 DoD spending coefficient ({spend}): {model.params[spend]:.4g}; "
           f"p={model.pvalues[spend]:.4g}; R-squared={model.rsquared:.4f}")
@@ -106,9 +103,9 @@ def analyze_q2(table_b: pd.DataFrame) -> None:
     without_outliers = data[~is_influential]
     reduced = smf.ols(
         f"median_household_income ~ {spend} + bachelors_or_higher_pct",
-        data=without_outliers).fit()
+        data=without_outliers).fit(cov_type="HC3")
     print(
-        "Q2 excluding influential states (DC excluded): "
+        "Q2 excluding influential states: "
         f"coefficient={reduced.params[spend]:.4g}, "
         f"p={reduced.pvalues[spend]:.4g}, "
         f"R-squared={reduced.rsquared:.4f}")
@@ -116,7 +113,7 @@ def analyze_q2(table_b: pd.DataFrame) -> None:
     for state, group in data.groupby(
             is_influential):
         ax.scatter(group["dod_per_capita"], group["median_household_income"],
-                   label="VA / MD / DC" if state else "Other states")
+                   label="Influential states" if state else "Other states")
     for _, row in data[is_influential].iterrows():
         ax.annotate(
             row["state_code"],
@@ -169,7 +166,8 @@ def analyze_q3(table_c: pd.DataFrame) -> None:
     # Extreme percentage changes can result from a small FY2015 base;
     # label the five largest absolute changes for inspection, not automatic
     # removal.
-    model = smf.ols("unemp_change_pp ~ pct_change_pc_spend", data=data).fit()
+    model = smf.ols("unemp_change_pp ~ pct_change_pc_spend + unemployment_rate_2015",
+                    data=data).fit(cov_type="HC3")
     print("Q3 model:\n", model.summary())
     print(
         f"Q3 slope: {
@@ -245,7 +243,7 @@ def main() -> None:
                     "unemployment_rate_2023",
                     "unemp_change_pp"])
     share = top5_share(table_b)
-    print(f"Top-five share of national FY2023 obligations: {share:.2%}")
+    print(f"Top-five share of 50-state FY2023 obligations: {share:.2%}")
     plot_q1(table_a)
     analyze_q2(table_b)
     analyze_q3(table_c)
@@ -258,4 +256,6 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    os.makedirs("figures", exist_ok=True)
+    os.makedirs("data", exist_ok=True)
     main()
