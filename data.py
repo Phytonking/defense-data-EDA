@@ -132,7 +132,7 @@ def to_sector(naics_df: pd.DataFrame) -> pd.DataFrame:
     df = naics_df.copy()
     df["code"] = df["code"].astype(str).str.replace(
         r"\.0$", "", regex=True).str.zfill(6)
-    df["amount"] = _numeric(df["amount"]) 
+    df["amount"] = _numeric(df["amount"])
     df["sector"] = df["code"].str[:2].map(sector_codes).fillna("Other")
     return df.groupby("sector", as_index=False)["amount"].sum()
 

@@ -3,13 +3,9 @@ SKELETON ONLY: you write every function body.
 Module 2: EDA summaries, plots, and assumption checks. Run with: python eda.py
 """
 from __future__ import annotations
-
-from pathlib import Path
-
 import matplotlib.pyplot as plt
 import pandas as pd
 import statsmodels.formula.api as smf
-
 import data as load_data
 
 
@@ -54,8 +50,9 @@ def plot_q1(table_a: pd.DataFrame) -> None:
     fig.tight_layout()
     fig.savefig("figures/q1_top10_states.png", dpi=180)
     plt.close(fig)
-
-    sectors = [column for column in load_data.sector_codes.values() or column == "Other"]
+    sectors = [column for column in table_a.columns
+               if column in load_data.sector_codes.values()
+               or column == "Other"]
     fig, ax = plt.subplots(figsize=(11, 6))
     if sectors:
         amounts = ranked.set_index("state_code")[sectors]
@@ -141,7 +138,6 @@ def analyze_q2(table_b: pd.DataFrame) -> None:
            ylabel="DoD obligations per capita ($)")
     fig.tight_layout()
     fig.savefig("figures/q2_education_spending_scatter.png", dpi=180)
-    
     _plot_model_diagnostics(model, "q2")
 
 
