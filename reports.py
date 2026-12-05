@@ -166,8 +166,10 @@ def analyze_q3(table_c: pd.DataFrame) -> None:
     # Extreme percentage changes can result from a small FY2015 base;
     # label the five largest absolute changes for inspection, not automatic
     # removal.
-    model = smf.ols("unemp_change_pp ~ pct_change_pc_spend + unemployment_rate_2015",
-                    data=data).fit(cov_type="HC3")
+    model = smf.ols(
+        "unemp_change_pp ~ pct_change_pc_spend"
+        " + unemployment_rate_2015",
+        data=data).fit(cov_type="HC3")
     print("Q3 model:\n", model.summary())
     print(
         f"Q3 slope: {
