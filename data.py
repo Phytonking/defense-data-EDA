@@ -1,5 +1,5 @@
 """
-SKELETON ONLY: you write every function body.
+Avi Agola, CSE 163 AC
 Module 1: pull, clean, and join the raw data into three tables (A, B, C).
 """
 from __future__ import annotations

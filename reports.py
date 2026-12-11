@@ -1,4 +1,5 @@
 """
+Avi Agola, CSE 163 AC
 Module 2: Report summaries, plots, and assumption checks.
 Run with: python reports.py
 """
@@ -150,11 +151,11 @@ def analyze_q2(table_b: pd.DataFrame):
         obs_labels=data["state_code"].where(is_influential, ""),
         ax=ax
     )
-    ax.set(title="Income vs. defense spending (FY2023)",                 
-           xlabel="log DoD $ per resident, adjusted for education",            
-           ylabel="Median household income, adjusted for education ($)")       
-    fig.tight_layout()                                              # new
-    fig.savefig("figures/q2_partial_regression.png", dpi=180)  
+    ax.set(title="Income vs. defense spending (FY2023)",
+           xlabel="log DoD $ per resident, adjusted for education",
+           ylabel="Median household income, adjusted for education ($)")
+    fig.tight_layout()
+    fig.savefig("figures/q2_partial_regression.png", dpi=180)
     _plot_model_diagnostics(model, "q2")
     return model, reduced
 
@@ -240,36 +241,34 @@ def plot_spending_effects(q2_model, q2_reduced, q3_model) -> None:
     function to plot all spending effects
     """
     fig, axes = plt.subplots(1, 2, figsize=(11, 3))
-    #q2
+    # q2
     est = q2_model.params["log_spend_pc"]
     low, high = q2_model.conf_int().loc["log_spend_pc"]
     axes[0].errorbar(est, 1, xerr=[[est - low], [high - est]],
                      fmt="o", capsize=4, color="black")
-    #q2_reduced
+    # q2_reduced
     est = q2_reduced.params["log_spend_pc"]
     low, high = q2_reduced.conf_int().loc["log_spend_pc"]
     axes[0].errorbar(est, 0, xerr=[[est - low], [high - est]],
                      fmt="o", capsize=4, color="black")
-    #q2_plots
+    # q2_plots
     axes[0].set_ylim(-0.5, 1.5)
-    axes[0].axvline(0, color="gray", linestyle="--")   # dashed line at zero
-    axes[0].set_yticks([0, 1])                         # which y spots get names
+    axes[0].axvline(0, color="gray", linestyle="--")  # dashed line at zero
+    axes[0].set_yticks([0, 1])  # which y spots get names
     axes[0].set_yticklabels(["Without AK, HI, VT", "All 50 states"])
-    axes[0].set_xlabel("Income change per 1-unit increase in log DoD $/resident")
+    axes[0].set_xlabel("Income change per unit increase in log DoD $/resident")
     axes[0].set_title("Q2: Income")
-    #q3
+    # q3
     est = q3_model.params["pct_change_pc_spend"]
     low, high = q3_model.conf_int().loc["pct_change_pc_spend"]
     axes[1].errorbar(est, 0, xerr=[[est - low], [high - est]],
-                     fmt="o", capsize=4,color="black")
+                     fmt="o", capsize=4, color="black")
     axes[1].set_ylim(-0.5, 0.5)
     axes[1].axvline(0, color="gray", linestyle="--")   # dashed line at zero
     axes[1].set_yticks([])                         # which y spots get names
     axes[1].set_yticklabels([])  # the names, same order
     axes[1].set_xlabel("pp change in unemployment per 1% spending growth")
     axes[1].set_title("Q3: Unemployment (Controlling for 2015 unemployment)")
-
-    
     fig.suptitle("Effect of defense spending, with 95% confidence intervals")
     fig.tight_layout()
     fig.savefig("figures/spending_effects.png", dpi=180, bbox_inches="tight")
